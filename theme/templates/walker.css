@@ -1,0 +1,8 @@
+/* Generated from theme/tokens.toml — do not edit */
+@define-color bg {{bg_translucent_rgba}};
+@define-color surface {{overlay_subtle_rgba}};
+@define-color selected {{accent_tint_soft_rgba}};
+@define-color border {{hairline_rgba}};
+@define-color accent {{accent}};
+@define-color text {{text}};
+@define-color muted {{text_muted}};

@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Render design tokens into per-app files.
+
+Reads theme/tokens.toml and every template in theme/templates, then writes
+the outputs to ~/.config/velvet/theme/active/.
+Paths can be overridden with THEME_TOKENS_FILE, THEME_TEMPLATES_DIR,
+THEME_OUTPUT_DIR, and THEME_WALLPAPER_FILE (used by the Home Manager module).
+All outputs are rendered and validated in memory before any file is touched.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+REPO_DIR = Path(__file__).resolve().parent.parent
+TOKENS_FILE = Path(
+    os.environ.get("THEME_TOKENS_FILE") or REPO_DIR / "theme" / "tokens.toml"
+)
+TEMPLATES_DIR = Path(
+    os.environ.get("THEME_TEMPLATES_DIR") or TOKENS_FILE.parent / "templates"
+)
+OUT_DIR = Path(
+    os.environ.get("THEME_OUTPUT_DIR")
+    or Path.home() / ".config" / "velvet" / "theme" / "active"
+)
+WALLPAPER_FILE = str(
+    Path(
+        os.environ.get("THEME_WALLPAPER_FILE")
+        or Path.home() / ".config" / "velvet" / "theme" / "currentwallpaper.png"
+    ).expanduser()
+)
+
+PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")
+COLOR = re.compile(
+    r"^(#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"
+    r"|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,\s*(0|1|0?\.\d+)\s*)?\))$"
+)
+
+
+def fail(message: str) -> None:
+    print(f"theme-render: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def load_tokens() -> dict[str, str]:
+    try:
+        data = tomllib.loads(TOKENS_FILE.read_text())
+    except FileNotFoundError:
+        fail(f"tokens file not found: {TOKENS_FILE}")
+    except tomllib.TOMLDecodeError as exc:
+        fail(f"invalid TOML in {TOKENS_FILE}: {exc}")
+
+    tokens: dict[str, str] = {}
+    for section in ("semantic", "terminal"):
+        table = data.get(section)
+        if not isinstance(table, dict):
+            fail(f"missing [{section}] table in {TOKENS_FILE}")
+        for key, value in table.items():
+            if not isinstance(value, str):
+                fail(f"{section}.{key} must be a string color, got {value!r}")
+            value = value.strip()
+            if not COLOR.match(value):
+                fail(f"invalid color token {section}.{key} = {value!r}")
+            if key in tokens:
+                fail(f"duplicate token key: {key}")
+            tokens[key] = value
+            # Derived helpers for consumers with their own color syntax:
+            #   #rrggbb / #rrggbbaa -> key_rgb  = "r, g, b"
+            #                          key_hex  = "rrggbbaa" (no leading #)
+            #                          key_qml  = "#aarrggbb" (Qt's #AARRGGBB order)
+            #   #rrggbbaa           -> key_rgba = "rgba(r, g, b, a)" (GTK CSS)
+            if re.fullmatch(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", value):
+                raw = value[1:]
+                r, g, b = (int(raw[i:i + 2], 16) for i in (0, 2, 4))
+                tokens[f"{key}_rgb"] = f"{r}, {g}, {b}"
+                tokens[f"{key}_hex"] = raw
+                if len(raw) == 8:
+                    a = int(raw[6:8], 16) / 255
+                    tokens[f"{key}_rgba"] = (
+                        f"rgba({r}, {g}, {b}, {a:.2f})".replace("0.00", "0")
+                    )
+                    tokens[f"{key}_qml"] = f"#{raw[6:8]}{raw[:6]}"
+                else:
+                    tokens[f"{key}_qml"] = value
+    return tokens
+
+
+def render_all(tokens: dict[str, str]) -> dict[str, str]:
+    if not TEMPLATES_DIR.is_dir():
+        fail(f"templates directory not found: {TEMPLATES_DIR}")
+
+    rendered: dict[str, str] = {}
+    for template in sorted(TEMPLATES_DIR.iterdir()):
+        if not template.is_file() or template.name.startswith("."):
+            continue
+        text = template.read_text()
+
+        def substitute(match: re.Match[str]) -> str:
+            key = match.group(1)
+            if key not in tokens:
+                fail(f"unknown token {key!r} in template {template.name}")
+            return tokens[key]
+
+        output = PLACEHOLDER.sub(substitute, text)
+        if "{{" in output or "}}" in output:
+            fail(f"unresolved placeholder in template {template.name}")
+        rendered[template.name] = output
+    return rendered
+
+
+def write_outputs(rendered: dict[str, str]) -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    staged: list[tuple[Path, Path]] = []
+    try:
+        for name, content in rendered.items():
+            tmp_file = tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=OUT_DIR,
+                prefix=f".{name}.",
+                suffix=".tmp",
+                delete=False,
+            )
+            try:
+                tmp_file.write(content)
+            finally:
+                tmp_file.close()
+            staged.append((Path(tmp_file.name), OUT_DIR / name))
+        for tmp, target in staged:
+            os.replace(tmp, target)
+    except BaseException:
+        for tmp, _ in staged:
+            try:
+                tmp.unlink()
+            except FileNotFoundError:
+                pass
+        raise
+
+
+def main() -> None:
+    tokens = load_tokens()
+    tokens["wallpaper_file"] = WALLPAPER_FILE
+    rendered = render_all(tokens)
+    write_outputs(rendered)
+    print(f"theme-render: wrote {len(rendered)} file(s) to {OUT_DIR}")
+
+
+if __name__ == "__main__":
+    main()

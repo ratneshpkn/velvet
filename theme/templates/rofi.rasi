@@ -1,0 +1,16 @@
+/* Generated from theme/tokens.toml — do not edit */
+* {
+    background:       {{bg_translucent}};
+    background-alt:   {{overlay_subtle}};
+    surface-selected: {{accent_tint}};
+    border-color:     {{hairline}};
+    border-accent:    {{accent_edge}};
+    foreground:       {{text}};
+    foreground-muted: {{text_faint}};
+    selected:         {{accent_tint}};
+    active:           {{accent}};
+    accent-light:     {{accent_light}};
+    accent-secondary: {{accent_mid}};
+    urgent:           {{urgent}};
+    error-tint:       {{error_tint}};
+}

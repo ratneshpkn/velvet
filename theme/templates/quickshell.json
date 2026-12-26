@@ -1,0 +1,23 @@
+{
+  "bg": "{{bg_translucent_qml}}",
+  "surface": "{{overlay_qml}}",
+  "surfaceHov": "{{overlay_hover_qml}}",
+  "border": "{{hairline_qml}}",
+  "accent": "{{accent_qml}}",
+  "accentLight": "{{accent_light_qml}}",
+  "accentTint": "{{accent_tint_qml}}",
+  "accentEdge": "{{accent_edge_qml}}",
+  "text": "{{text_qml}}",
+  "muted": "{{text_faint_qml}}",
+  "success": "{{success_qml}}",
+  "warning": "{{warning_qml}}",
+  "info": "{{info_qml}}",
+  "successTint": "{{success_tint_qml}}",
+  "warningTint": "{{warning_tint_qml}}",
+  "infoTint": "{{info_tint_qml}}",
+  "errorTint": "{{error_tint_qml}}",
+  "accentSoft": "{{accent_soft_qml}}",
+  "accentMid": "{{accent_mid_qml}}",
+  "accentAlt": "{{accent_alt_qml}}",
+  "sliderTrack": "{{overlay_strong_qml}}"
+}

@@ -1,0 +1,9 @@
+/* Generated from theme/tokens.toml — do not edit */
+@define-color foreground {{text}};
+@define-color background {{bg}};
+@define-color surface {{surface_raised}};
+@define-color accent {{accent}};
+@define-color warning {{warning}};
+@define-color error {{error}};
+@define-color bg_translucent {{bg_translucent_rgba}};
+@define-color hairline {{hairline_rgba}};

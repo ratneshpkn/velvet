@@ -1,0 +1,90 @@
+# Velvet design tokens — the single source of truth for theming.
+# Rendered into ~/.config/velvet/theme/active/ by theme-render.
+# Semantic UI tokens live under [semantic]; terminal/ANSI + syntax under [terminal].
+
+[semantic]
+# Surfaces
+bg              = "#15171d"
+bg_translucent  = "#15171df5"
+surface         = "#101218"
+surface_raised  = "#1d2029"
+surface_raised_translucent = "#1d2029f5"
+surface_highlight = "#232734"
+
+# Translucent light overlays / hairlines
+overlay_subtle  = "#f3f1f50f"
+overlay         = "#f3f1f514"
+overlay_hover   = "#f3f1f520"
+overlay_strong  = "#f3f1f533"
+border          = "#2e3242"
+hairline        = "#f3f1f51f"
+
+# Text
+text            = "#f3f1f5"
+text_muted      = "#a7abc0"
+text_faint      = "#a7abc099"
+on_accent       = "#ffffff"
+
+# Accent family (primary, alternate)
+accent          = "#7c3aed"
+accent_light    = "#7c3aed"
+accent_muted    = "#9aa0b8"
+accent_pale     = "#ddd6fe"
+accent_hover    = "#8b5cf6"
+accent_mid      = "#881b56"
+accent_hover_mid = "#9d1e63"
+accent_alt      = "#9e1828"
+accent_hover_alt = "#b81d2f"
+accent_tint     = "#7c3aed2e"
+accent_tint_soft = "#7c3aed33"
+accent_edge     = "#7c3aed80"
+selection_bg    = "#2e2348"
+selection_fg    = "#f3f1f5"
+
+# Status / palette accents
+success         = "#a6e3a1"
+success_tint    = "#a6e3a126"
+warning         = "#f9e2af"
+warning_tint    = "#f9e2af26"
+error           = "#f38ba8"
+error_tint      = "#f38ba826"
+urgent          = "#9e1828"
+info            = "#89b4fa"
+info_tint       = "#89b4fa26"
+teal            = "#94e2d5"
+accent_soft     = "#cba6f7"
+peach           = "#fab387"
+sky             = "#89dceb"
+faint_cool      = "#5a6078"
+
+[terminal]
+background          = "#15171d"
+foreground          = "#f3f1f5"
+cursor              = "#7c3aed"
+cursor_text         = "#f3f1f5"
+selection_background = "#2e2348"
+selection_foreground = "#f3f1f5"
+
+ansi_black          = "#45475a"
+ansi_red            = "#9e1828"
+ansi_green          = "#a6e3a1"
+ansi_yellow         = "#f9e2af"
+ansi_blue           = "#89b4fa"
+ansi_magenta        = "#7c3aed"
+ansi_cyan           = "#94e2d5"
+ansi_white          = "#a7abc0"
+ansi_bright_black   = "#585b70"
+ansi_bright_red     = "#f38ba8"
+ansi_bright_green   = "#a6e3a1"
+ansi_bright_yellow  = "#f9e2af"
+ansi_bright_blue    = "#89b4fa"
+ansi_bright_magenta = "#cba6f7"
+ansi_bright_cyan    = "#94e2d5"
+ansi_bright_white   = "#f3f1f5"
+
+syntax_comment      = "#7f86a0"
+syntax_keyword      = "#cba6f7"
+syntax_string       = "#a6e3a1"
+syntax_constant     = "#fab387"
+syntax_type         = "#f9e2af"
+syntax_preprocessor = "#94e2d5"
