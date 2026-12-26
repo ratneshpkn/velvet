@@ -66,6 +66,23 @@ Core options:
 - `theme.wallpaperFile` (default `~/.config/velvet/theme/currentwallpaper.png`)
 - `theme.semantic`, `theme.terminal` (read-only token attrsets for custom configs)
 
+`theme-render` is installed into `home.packages` and runs on Home Manager
+activation after `writeBoundary`. If `theme.wallpaperFile` exists, activation
+derives the accent from that wallpaper.
+
+### Wallpaper accent switching
+
+```bash
+theme-render --wallpaper ~/.config/velvet/theme/currentwallpaper.png --reload
+theme-render --accent '#884bdd' --reload
+theme-render --reload          # reset to the base Velvet accent
+```
+
+`--wallpaper` extracts a dominant colorful accent with ImageMagick and derives
+the accent family (`accent`, `accent_hover`, `accent_pale`, `accent_mid`, tint,
+edge, selection, terminal cursor/magenta) while keeping the Velvet
+surfaces. `--reload` runs `theme-reload` from `PATH` (or `THEME_RELOAD_CMD`).
+
 Plugin options:
 - `theme.gtk.enable`
 - `theme.fzf.enable`
@@ -125,5 +142,5 @@ Consumers read those generated files; examples from a matching Hyprland setup:
 - **Quickshell:** read `~/.config/velvet/theme/active/quickshell.json` with a `FileView`
 
 Edit `theme/tokens.toml`, run `theme-render` (or `home-manager switch`), then
-reload the app. Build-time consumers (GTK CSS, FZF, Starship, SDDM, GRUB) update
-on the next Home Manager/NixOS switch.
+reload the app. Build-time consumers (GTK CSS, FZF, Starship, SDDM, GRUB) use
+the base palette and update on the next Home Manager/NixOS switch.

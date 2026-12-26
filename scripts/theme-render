@@ -5,13 +5,22 @@ Reads theme/tokens.toml and every template in theme/templates, then writes
 the outputs to ~/.config/velvet/theme/active/.
 Paths can be overridden with THEME_TOKENS_FILE, THEME_TEMPLATES_DIR,
 THEME_OUTPUT_DIR, and THEME_WALLPAPER_FILE (used by the Home Manager module).
-All outputs are rendered and validated in memory before any file is touched.
+
+With --wallpaper (or THEME_WALLPAPER), a colorful accent is extracted from the
+image and the accent token family is derived from it. --accent overrides the
+extracted hue with an explicit #rrggbb color. All outputs are rendered and
+validated in memory before any file is touched.
 """
 
 from __future__ import annotations
 
+import argparse
+import colorsys
 import os
 import re
+import shlex
+import shutil
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -40,6 +49,10 @@ COLOR = re.compile(
     r"^(#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"
     r"|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,\s*(0|1|0?\.\d+)\s*)?\))$"
 )
+HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
+HISTOGRAM_LINE = re.compile(
+    r"^\s*(\d+):\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)"
+)
 
 
 def fail(message: str) -> None:
@@ -47,7 +60,15 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
-def load_tokens() -> dict[str, str]:
+def warn(message: str) -> None:
+    print(f"theme-render: {message}", file=sys.stderr)
+
+
+def clamp(value: float, low: float, high: float) -> float:
+    return max(low, min(high, value))
+
+
+def load_raw_tokens() -> dict[str, str]:
     try:
         data = tomllib.loads(TOKENS_FILE.read_text())
     except FileNotFoundError:
@@ -69,25 +90,173 @@ def load_tokens() -> dict[str, str]:
             if key in tokens:
                 fail(f"duplicate token key: {key}")
             tokens[key] = value
-            # Derived helpers for consumers with their own color syntax:
-            #   #rrggbb / #rrggbbaa -> key_rgb  = "r, g, b"
-            #                          key_hex  = "rrggbbaa" (no leading #)
-            #                          key_qml  = "#aarrggbb" (Qt's #AARRGGBB order)
-            #   #rrggbbaa           -> key_rgba = "rgba(r, g, b, a)" (GTK CSS)
-            if re.fullmatch(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", value):
-                raw = value[1:]
-                r, g, b = (int(raw[i:i + 2], 16) for i in (0, 2, 4))
-                tokens[f"{key}_rgb"] = f"{r}, {g}, {b}"
-                tokens[f"{key}_hex"] = raw
-                if len(raw) == 8:
-                    a = int(raw[6:8], 16) / 255
-                    tokens[f"{key}_rgba"] = (
-                        f"rgba({r}, {g}, {b}, {a:.2f})".replace("0.00", "0")
-                    )
-                    tokens[f"{key}_qml"] = f"#{raw[6:8]}{raw[:6]}"
-                else:
-                    tokens[f"{key}_qml"] = value
     return tokens
+
+
+def derive_tokens(raw: dict[str, str]) -> dict[str, str]:
+    tokens: dict[str, str] = {}
+    for key, value in raw.items():
+        tokens[key] = value
+        # Derived helpers for consumers with their own color syntax:
+        #   #rrggbb / #rrggbbaa -> key_rgb  = "r, g, b"
+        #                          key_hex  = "rrggbbaa" (no leading #)
+        #                          key_qml  = "#aarrggbb" (Qt's #AARRGGBB order)
+        #   #rrggbbaa           -> key_rgba = "rgba(r, g, b, a)" (GTK CSS)
+        if HEX_COLOR.match(value):
+            raw_hex = value[1:]
+            r, g, b = (int(raw_hex[i:i + 2], 16) for i in (0, 2, 4))
+            tokens[f"{key}_rgb"] = f"{r}, {g}, {b}"
+            tokens[f"{key}_hex"] = raw_hex
+            if len(raw_hex) == 8:
+                a = int(raw_hex[6:8], 16) / 255
+                tokens[f"{key}_rgba"] = (
+                    f"rgba({r}, {g}, {b}, {a:.2f})".replace("0.00", "0")
+                )
+                tokens[f"{key}_qml"] = f"#{raw_hex[6:8]}{raw_hex[:6]}"
+            else:
+                tokens[f"{key}_qml"] = value
+    return tokens
+
+
+def parse_hex_rgb(value: str) -> tuple[int, int, int] | None:
+    match = re.fullmatch(r"#?([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?", value.strip())
+    if not match:
+        return None
+    raw = match.group(1)
+    return tuple(int(raw[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def parse_accent_arg(value: str) -> tuple[int, int, int]:
+    raw = value.strip().lstrip("#")
+    if len(raw) == 3:
+        raw = "".join(ch * 2 for ch in raw)
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", raw):
+        fail(f"invalid accent color: {value!r} (expected #rrggbb)")
+    return tuple(int(raw[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def rgb_to_hex(rgb: tuple[int, int, int]) -> str:
+    return "#" + "".join(f"{clamp(round(c), 0, 255):02x}" for c in rgb)
+
+
+def hls_hex(hue: float, lightness: float, saturation: float) -> str:
+    rgb = colorsys.hls_to_rgb(hue % 1.0, clamp(lightness, 0, 1), clamp(saturation, 0, 1))
+    return rgb_to_hex(tuple(c * 255 for c in rgb))
+
+
+def extract_dominant_rgb(image: Path) -> tuple[int, int, int] | None:
+    if not image.is_file():
+        warn(f"wallpaper not found: {image}; using base Velvet palette")
+        return None
+
+    magick = os.environ.get("THEME_MAGICK") or shutil.which("magick")
+    if not magick:
+        warn("ImageMagick 'magick' not found; using base Velvet palette")
+        return None
+
+    try:
+        proc = subprocess.run(
+            [
+                magick,
+                str(image),
+                "-resize",
+                "96x96",
+                "-colors",
+                "64",
+                "-depth",
+                "8",
+                "-format",
+                "%c",
+                "histogram:info:-",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        warn(f"failed to read wallpaper palette: {exc}; using base palette")
+        return None
+
+    if proc.returncode != 0:
+        warn(f"ImageMagick failed on {image}; using base Velvet palette")
+        return None
+
+    candidates: list[tuple[float, tuple[int, int, int]]] = []
+    for line in proc.stdout.splitlines():
+        match = HISTOGRAM_LINE.match(line)
+        if not match:
+            continue
+        count, r, g, b = (int(part) for part in match.groups())
+        _, lightness, saturation = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        if saturation < 0.30 or lightness < 0.20 or lightness > 0.92:
+            continue
+        # Prefer common, vivid mid-tone colors; ignore dark near-neutral
+        # backgrounds that would otherwise dominate the histogram count.
+        score = (
+            count
+            * (saturation ** 2)
+            * (1.0 - abs(lightness - 0.45) * 0.5)
+        )
+        candidates.append((score, (r, g, b)))
+
+    if not candidates:
+        warn("no colorful accent found in wallpaper; using base palette")
+        return None
+
+    return max(candidates, key=lambda item: item[0])[1]
+
+
+def apply_dynamic_accent(raw: dict[str, str], rgb: tuple[int, int, int]) -> str:
+    r, g, b = (channel / 255 for channel in rgb)
+    hue, _, saturation = colorsys.rgb_to_hls(r, g, b)
+
+    accent_s = clamp(max(saturation, 0.68), 0.68, 0.86)
+    accent = hls_hex(hue, 0.58, accent_s)
+    accent_hover = hls_hex(hue, 0.66, accent_s)
+    accent_pale = hls_hex(hue, 0.90, clamp(max(accent_s, 0.75), 0.75, 0.90))
+    accent_muted = hls_hex(hue, 0.64, 0.20)
+
+    mid_hue = (hue + 35 / 360) % 1.0
+    mid_s = clamp(accent_s * 0.85, 0.55, 0.80)
+    accent_mid = hls_hex(mid_hue, 0.34, mid_s)
+    accent_hover_mid = hls_hex(mid_hue, 0.40, mid_s)
+
+    alt_hue = (hue + 60 / 360) % 1.0
+    alt_s = clamp(accent_s * 0.90, 0.55, 0.85)
+    accent_alt = hls_hex(alt_hue, 0.36, alt_s)
+    accent_hover_alt = hls_hex(alt_hue, 0.43, alt_s)
+
+    selection_bg = hls_hex(hue, 0.21, clamp(accent_s * 0.65, 0.35, 0.55))
+    accent_rgb = parse_hex_rgb(accent) or rgb
+    brightness = (
+        0.299 * accent_rgb[0] + 0.587 * accent_rgb[1] + 0.114 * accent_rgb[2]
+    ) / 255
+    on_accent = "#15171d" if brightness > 0.62 else "#ffffff"
+
+    updates = {
+        "accent": accent,
+        "accent_light": accent,
+        "accent_muted": accent_muted,
+        "accent_pale": accent_pale,
+        "accent_hover": accent_hover,
+        "accent_mid": accent_mid,
+        "accent_hover_mid": accent_hover_mid,
+        "accent_alt": accent_alt,
+        "accent_hover_alt": accent_hover_alt,
+        "accent_tint": accent + "2e",
+        "accent_tint_soft": accent + "33",
+        "accent_edge": accent + "80",
+        "selection_bg": selection_bg,
+        "on_accent": on_accent,
+        "cursor": accent,
+        "ansi_magenta": accent,
+        "selection_background": selection_bg,
+    }
+    for key, value in updates.items():
+        if key in raw:
+            raw[key] = value
+    return accent
 
 
 def render_all(tokens: dict[str, str]) -> dict[str, str]:
@@ -142,12 +311,64 @@ def write_outputs(rendered: dict[str, str]) -> None:
         raise
 
 
+def run_reload() -> None:
+    cmd_text = os.environ.get("THEME_RELOAD_CMD", "theme-reload").strip()
+    if not cmd_text:
+        return
+    cmd = shlex.split(cmd_text)
+    try:
+        subprocess.run(cmd, check=False)
+    except FileNotFoundError:
+        warn("theme-reload not found; skipping app reload")
+
+
 def main() -> None:
-    tokens = load_tokens()
+    parser = argparse.ArgumentParser(
+        description="Render Velvet theme tokens into app files."
+    )
+    parser.add_argument(
+        "--wallpaper",
+        default=os.environ.get("THEME_WALLPAPER"),
+        help="Extract a dynamic accent from this image.",
+    )
+    parser.add_argument(
+        "--accent",
+        default=os.environ.get("THEME_ACCENT"),
+        help="Use an explicit #rrggbb accent instead of extracting from wallpaper.",
+    )
+    parser.add_argument(
+        "--reload",
+        action="store_true",
+        help="Run theme-reload after rendering.",
+    )
+    args = parser.parse_args()
+
+    raw = load_raw_tokens()
+    source_color: tuple[int, int, int] | None = None
+    source_label = ""
+
+    if args.accent:
+        source_color = parse_accent_arg(args.accent)
+        source_label = "accent override"
+    elif args.wallpaper:
+        source_color = extract_dominant_rgb(Path(args.wallpaper).expanduser())
+        source_label = "wallpaper accent"
+
+    accent_note = ""
+    if source_color is not None:
+        accent = apply_dynamic_accent(raw, source_color)
+        accent_note = f" ({source_label}: {accent})"
+
+    tokens = derive_tokens(raw)
     tokens["wallpaper_file"] = WALLPAPER_FILE
     rendered = render_all(tokens)
     write_outputs(rendered)
-    print(f"theme-render: wrote {len(rendered)} file(s) to {OUT_DIR}")
+    print(
+        f"theme-render: wrote {len(rendered)} file(s) to {OUT_DIR}{accent_note}"
+    )
+
+    if args.reload:
+        run_reload()
 
 
 if __name__ == "__main__":

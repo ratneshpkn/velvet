@@ -8,6 +8,7 @@ let
     export THEME_TEMPLATES_DIR=${lib.escapeShellArg (toString cfg.templatesDir)}
     export THEME_OUTPUT_DIR=${lib.escapeShellArg cfg.outputDir}
     export THEME_WALLPAPER_FILE=${lib.escapeShellArg cfg.wallpaperFile}
+    export THEME_MAGICK=${pkgs.imagemagick}/bin/magick
     exec ${pkgs.python3}/bin/python3 ${../../scripts/theme-render} "$@"
   '';
 in
@@ -57,9 +58,14 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ renderer ];
 
-    # Render design-token outputs at activation.
+    # Render design-token outputs at activation, using the current wallpaper's
+    # accent when one has been set.
     home.activation.themeRender = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${renderer}/bin/theme-render || true
+      if [ -f "${cfg.wallpaperFile}" ]; then
+        run ${renderer}/bin/theme-render --wallpaper "${cfg.wallpaperFile}" || true
+      else
+        run ${renderer}/bin/theme-render || true
+      fi
     '';
   };
 }
