@@ -25,6 +25,8 @@ in
     (lib.mkIf cfg.enable {
       xdg.configFile."opencode/themes/velvet.json".source =
         config.lib.file.mkOutOfStoreSymlink "${config.theme.outputDir}/opencode.json";
+      xdg.configFile."opencode/themes/velvet-desktop.json".source =
+        config.lib.file.mkOutOfStoreSymlink "${config.theme.outputDir}/opencode-desktop.json";
     })
     (lib.mkIf (cfg.enable && cfg.select) {
       xdg.configFile."opencode/cli.json".source = opencodeCli;

@@ -44,7 +44,7 @@ theme = {
   fzf.enable = true;       # FZF_DEFAULT_OPTS
   starship.enable = true;  # Velvet Starship prompt
   strata.enable = true;    # ~/.config/strata/themes/velvet.toml
-  opencode.enable = true;  # ~/.config/opencode/themes/velvet.json (+ cli.json)
+  opencode.enable = true;  # CLI + desktop themes and cli.json
 };
 ```
 
@@ -121,7 +121,7 @@ ownership for the wallpaper setter.
 The renderer produces files in `~/.config/velvet/theme/active/`:
 `waybar.css`, `rofi.rasi`, `swaync.css`, `walker.css`, `btop.theme`,
 `quickshell.json`, `hypr-colors.lua`, `hyprlock.conf`, `ghostty.conf`,
-`strata.toml`, and `opencode.json`.
+`strata.toml`, `opencode.json`, and `opencode-desktop.json`.
 
 Consumers read those generated files; examples from a matching Hyprland setup:
 
@@ -144,3 +144,13 @@ Consumers read those generated files; examples from a matching Hyprland setup:
 Edit `theme/tokens.toml`, run `theme-render` (or `home-manager switch`), then
 reload the app. Build-time consumers (GTK CSS, FZF, Starship, SDDM, GRUB) use
 the base palette and update on the next Home Manager/NixOS switch.
+
+OpenCode has two theme files in `~/.config/opencode/themes/`:
+
+- `velvet.json` — terminal UI theme (selected by `cli.json`)
+- `velvet-desktop.json` — desktop app theme (selected in the app)
+
+For the desktop app, select **Velvet** once in
+**Settings → Appearance → Theme**. The desktop app stores its selected theme in
+its own settings database after that. `opencode --color-theme velvet`
+also selects it for a launch.
