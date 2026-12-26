@@ -12,6 +12,7 @@ let
     accent_mid_hover = sem.accent_hover_mid;
     accent_alt = sem.accent_alt;
     accent_alt_hover = sem.accent_hover_alt;
+    accent_muted = sem.accent_muted;
     on_accent = sem.on_accent;
     error = sem.error;
     urgent = sem.urgent;

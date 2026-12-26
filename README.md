@@ -99,6 +99,7 @@ imports = [ inputs.velvet.nixosModules.default ];
 
 theme.sddm.enable = true;  # defaults to theme name "velvet"
 theme.grub.enable = true;
+theme.grub.wallpaper = /path/to/wallpaper.png;  # optional; converted at build time
 ```
 
 Or compose only what you need:

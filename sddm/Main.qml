@@ -17,6 +17,7 @@ Rectangle {
     readonly property color tokenAccentMidHover: "@accent_mid_hover@"
     readonly property color tokenAccentAlt: "@accent_alt@"
     readonly property color tokenAccentAltHover: "@accent_alt_hover@"
+    readonly property color tokenAccentMuted: "@accent_muted@"
     readonly property color tokenOnAccent: "@on_accent@"
     readonly property color tokenError: "@error@"
     readonly property color tokenUrgent: "@urgent@"
@@ -77,7 +78,7 @@ Rectangle {
         anchors.verticalCenterOffset: -8
         spacing: 28
 
-        // Date above oversized bold geometric sans clock
+        // Date above oversized geometric sans clock: bold hour, thin minute
         Column {
             width: parent.width
             spacing: 4
@@ -87,22 +88,44 @@ Rectangle {
                 width: parent.width
                 horizontalAlignment: Text.AlignLeft
                 font.family: "Plus Jakarta Sans"
-                font.pixelSize: 16
+                font.pixelSize: 18
                 font.weight: Font.Light
                 color: root.withAlpha(root.tokenText, 0.66)
                 text: Qt.formatDateTime(new Date(), "dddd, MMMM d")
             }
 
-            Text {
-                id: clockLabel
-                width: parent.width
-                horizontalAlignment: Text.AlignLeft
-                font.family: "Plus Jakarta Sans"
-                font.pixelSize: 82
-                font.weight: Font.Bold
-                font.letterSpacing: -2.5
-                color: root.tokenText
-                text: Qt.formatDateTime(new Date(), "HH:mm")
+            Row {
+                id: clockRow
+                spacing: 0
+
+                Text {
+                    id: hourLabel
+                    font.family: "Plus Jakarta Sans"
+                    font.pixelSize: 96
+                    font.weight: Font.Bold
+                    font.letterSpacing: -2.5
+                    color: root.tokenText
+                    text: Qt.formatDateTime(new Date(), "HH")
+                }
+
+                Text {
+                    id: colonLabel
+                    font.family: "Plus Jakarta Sans"
+                    font.pixelSize: 96
+                    font.weight: Font.Light
+                    color: root.tokenAccentAlt
+                    text: ":"
+                }
+
+                Text {
+                    id: minuteLabel
+                    font.family: "Plus Jakarta Sans"
+                    font.pixelSize: 96
+                    font.weight: Font.Light
+                    font.letterSpacing: -2.5
+                    color: root.tokenAccentMuted
+                    text: Qt.formatDateTime(new Date(), "mm")
+                }
             }
         }
 
@@ -114,7 +137,7 @@ Rectangle {
             // Username field
             Rectangle {
                 width: parent.width
-                height: 42
+                height: 52
                 radius: 8
                 color: root.withAlpha(root.tokenText, 0.07)
                 border.width: 1
@@ -137,7 +160,7 @@ Rectangle {
                     placeholderText: "Username"
                     placeholderTextColor: root.withAlpha(root.tokenText, 0.40)
                     font.family: "Plus Jakarta Sans"
-                    font.pixelSize: 13
+                    font.pixelSize: 15
                     font.weight: Font.Medium
                     horizontalAlignment: TextInput.AlignLeft
                     verticalAlignment: TextInput.AlignVCenter
@@ -151,7 +174,7 @@ Rectangle {
             Rectangle {
                 id: passwordBox
                 width: parent.width
-                height: 42
+                height: 52
                 radius: 8
                 color: root.withAlpha(root.tokenText, 0.07)
                 border.width: 1
@@ -178,7 +201,7 @@ Rectangle {
                     placeholderText: root.authenticating ? "Unlocking..." : "Password"
                     placeholderTextColor: root.withAlpha(root.tokenText, 0.40)
                     font.family: "Plus Jakarta Sans"
-                    font.pixelSize: 13
+                    font.pixelSize: 15
                     font.weight: Font.Medium
                     horizontalAlignment: TextInput.AlignLeft
                     verticalAlignment: TextInput.AlignVCenter
@@ -191,7 +214,7 @@ Rectangle {
             Rectangle {
                 id: loginBtn
                 width: parent.width
-                height: 42
+                height: 52
                 radius: 8
                 opacity: root.authenticating ? 0.65 : (loginMouse.pressed ? 0.88 : 1.0)
                 gradient: Gradient {
@@ -206,7 +229,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     font.family: "Plus Jakarta Sans"
-                    font.pixelSize: 13
+                    font.pixelSize: 15
                     font.weight: Font.SemiBold
                     font.letterSpacing: 0.3
                     color: root.tokenOnAccent
@@ -228,7 +251,7 @@ Rectangle {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 font.family: "Plus Jakarta Sans"
-                font.pixelSize: 12
+                font.pixelSize: 13
                 color: root.tokenError
                 visible: root.failCount > 0
                 text: visible ? "Incorrect password (" + root.failCount + ")" : ""
@@ -256,7 +279,7 @@ Rectangle {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 17
+                        font.pixelSize: 19
                         color: actionMouse.containsMouse
                             ? root.tokenAccent
                             : root.withAlpha(root.tokenText, 0.56)
@@ -267,7 +290,7 @@ Rectangle {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         font.family: "Plus Jakarta Sans"
-                        font.pixelSize: 11
+                        font.pixelSize: 12
                         font.weight: Font.Normal
                         color: actionMouse.containsMouse
                             ? root.tokenText
@@ -314,7 +337,7 @@ Rectangle {
         anchors.bottomMargin: 28
         horizontalAlignment: Text.AlignHCenter
         font.family: "Plus Jakarta Sans"
-        font.pixelSize: 11
+        font.pixelSize: 12
         color: root.withAlpha(root.tokenText, 0.34)
         text: "Environment (" + root.sessionName + ")"
     }
@@ -326,7 +349,8 @@ Rectangle {
         repeat: true
         onTriggered: {
             const now = new Date();
-            clockLabel.text = Qt.formatDateTime(now, "HH:mm");
+            hourLabel.text = Qt.formatDateTime(now, "HH");
+            minuteLabel.text = Qt.formatDateTime(now, "mm");
             dateLabel.text = Qt.formatDateTime(now, "dddd, MMMM d");
         }
     }
