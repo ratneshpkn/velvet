@@ -14,10 +14,13 @@ Home Manager:
 - `homeManagerModules.default` — core + all home plugins
 - `homeManagerModules.core` — tokens + renderer/activation (required by plugins)
 - `homeManagerModules.gtk`
+- `homeManagerModules.qt`
 - `homeManagerModules.fzf`
 - `homeManagerModules.starship`
 - `homeManagerModules.strata`
 - `homeManagerModules.opencode`
+- `homeManagerModules.chrome`
+- `homeManagerModules.obsidian`
 
 NixOS:
 - `nixosModules.default` — core + all system plugins
@@ -40,11 +43,17 @@ home-manager.sharedModules = [ inputs.velvet.homeManagerModules.default ];
 
 theme = {
   enable = true;
-  gtk.enable = true;       # GTK3/GTK4 CSS tokens (set gtk.theme in your config)
+  gtk.enable = true;       # dynamic GTK3/GTK4 CSS linked from active theme dir
+  qt.enable = true;        # Velvet Kvantum + qt5ct/qt6ct color schemes
   fzf.enable = true;       # FZF_DEFAULT_OPTS
   starship.enable = true;  # Velvet Starship prompt
   strata.enable = true;    # ~/.config/strata/themes/velvet.toml
   opencode.enable = true;  # CLI + desktop themes and cli.json
+  chrome.enable = true;    # ~/.config/velvet-chrome-theme/manifest.json
+  obsidian = {
+    enable = true;
+    vaults = [ "Notes" ];  # relative to $HOME
+  };
 };
 ```
 
@@ -85,10 +94,13 @@ surfaces. `--reload` runs `theme-reload` from `PATH` (or `THEME_RELOAD_CMD`).
 
 Plugin options:
 - `theme.gtk.enable`
+- `theme.qt.enable`, `font`, `fontSize`, `monoFont`, `monoFontSize`, `iconTheme`, `standardDialogs`
 - `theme.fzf.enable`
 - `theme.starship.enable`
 - `theme.strata.enable`
 - `theme.opencode.enable`, `theme.opencode.select` (default `true`; set `false` to keep your own `cli.json`)
+- `theme.chrome.enable`
+- `theme.obsidian.enable`, `theme.obsidian.vaults`
 
 ## NixOS
 
@@ -122,7 +134,10 @@ ownership for the wallpaper setter.
 The renderer produces files in `~/.config/velvet/theme/active/`:
 `waybar.css`, `rofi.rasi`, `swaync.css`, `walker.css`, `btop.theme`,
 `quickshell.json`, `hypr-colors.lua`, `hyprlock.conf`, `ghostty.conf`,
-`strata.toml`, `opencode.json`, and `opencode-desktop.json`.
+`strata.toml`, `opencode.json`, `opencode-desktop.json`, `gtk3.css`,
+`gtk4.css`, `kvantum-velvet.kvconfig`, `kvantum-velvet.svg`,
+`qt5ct-velvet.conf`, `qt6ct-velvet.conf`, `chrome-theme.json`,
+`obsidian.css`, and `meta.env`.
 
 Consumers read those generated files; examples from a matching Hyprland setup:
 
@@ -143,8 +158,10 @@ Consumers read those generated files; examples from a matching Hyprland setup:
 - **Quickshell:** read `~/.config/velvet/theme/active/quickshell.json` with a `FileView`
 
 Edit `theme/tokens.toml`, run `theme-render` (or `home-manager switch`), then
-reload the app. Build-time consumers (GTK CSS, FZF, Starship, SDDM, GRUB) use
-the base palette and update on the next Home Manager/NixOS switch.
+reload the app. Build-time consumers (FZF, Starship, SDDM, GRUB) use the base
+palette and update on the next Home Manager/NixOS switch. GTK3/GTK4, Kvantum,
+qt5ct/qt6ct, Chrome, and Obsidian are rendered dynamically into the active
+theme directory and follow wallpaper accents.
 
 OpenCode has two theme files in `~/.config/opencode/themes/`:
 

@@ -11,6 +11,8 @@
       starship = import ./modules/home-manager/starship.nix;
       strata = import ./modules/home-manager/strata.nix;
       opencode = import ./modules/home-manager/opencode.nix;
+      chrome = import ./modules/home-manager/chrome.nix;
+      obsidian = import ./modules/home-manager/obsidian.nix;
     };
 
     nixosModules = {

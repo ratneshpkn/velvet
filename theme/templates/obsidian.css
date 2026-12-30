@@ -1,0 +1,84 @@
+/* Velvet Obsidian — generated from theme/tokens.toml by theme-render. Do not edit. */
+
+.theme-dark {
+  /* Surfaces */
+  --background-primary: {{bg}};
+  --background-primary-alt: {{surface}};
+  --background-secondary: {{surface}};
+  --background-secondary-alt: {{bg}};
+  --background-modifier-hover: {{overlay_hover_rgba}};
+  --background-modifier-active-hover: {{accent_tint_rgba}};
+  --background-modifier-border: {{border}};
+  --background-modifier-border-hover: {{overlay_strong_rgba}};
+  --background-modifier-border-focus: {{accent_edge_rgba}};
+  --background-modifier-form-field: {{surface_raised}};
+  --background-modifier-cover: {{bg_translucent_rgba}};
+
+  /* Text & Selection */
+  --text-normal: {{text}};
+  --text-muted: {{text_muted}};
+  --text-faint: {{faint_cool}};
+  --text-on-accent: {{on_accent}};
+  --text-selection: {{selection_bg}};
+  --text-accent: {{accent_pale}};
+  --text-accent-hover: {{accent_hover}};
+
+  /* Accent & Interactive */
+  --accent-h: {{accent_h}};
+  --accent-s: {{accent_s}}%;
+  --accent-l: {{accent_l}}%;
+  --color-accent: {{accent}};
+  --color-accent-1: {{accent_hover}};
+  --color-accent-2: {{accent_pale}};
+  --interactive-normal: {{surface_raised}};
+  --interactive-hover: {{surface_highlight}};
+  --interactive-accent: {{accent}};
+  --interactive-accent-hover: {{accent_hover}};
+
+  /* Semantic Palette */
+  --color-red: {{error}};
+  --color-orange: {{peach}};
+  --color-yellow: {{warning}};
+  --color-green: {{success}};
+  --color-cyan: {{teal}};
+  --color-blue: {{info}};
+  --color-purple: {{accent_soft}};
+  --color-pink: {{accent_mid}};
+  --text-error: {{error}};
+  --text-warning: {{warning}};
+  --text-success: {{success}};
+
+  /* Code & Syntax */
+  --code-background: {{surface}};
+  --code-normal: {{text}};
+  --code-comment: {{syntax_comment}};
+  --code-keyword: {{syntax_keyword}};
+  --code-string: {{syntax_string}};
+  --code-value: {{syntax_constant}};
+  --code-function: {{info}};
+  --code-property: {{teal}};
+  --code-important: {{accent_pale}};
+
+  /* Links, Tags, Blockquotes */
+  --link-color: {{accent_pale}};
+  --link-color-hover: {{accent_hover}};
+  --link-external-color: {{info}};
+  --link-unresolved-color: {{text_muted}};
+  --tag-background: {{accent_tint_rgba}};
+  --tag-color: {{accent_pale}};
+  --tag-border-color: {{accent_edge_rgba}};
+  --blockquote-border-color: {{accent}};
+
+  /* Typography & Scrollbars */
+  --font-monospace-theme: "JetBrainsMono Nerd Font", monospace;
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: {{overlay_strong_rgba}};
+  --scrollbar-active-thumb-bg: {{accent_edge_rgba}};
+}
+
+.theme-dark .tooltip {
+  background-color: {{bg_translucent_rgba}};
+  border: 1px solid {{hairline_rgba}};
+  color: {{text}};
+  border-radius: 8px;
+}
