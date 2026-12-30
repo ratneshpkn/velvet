@@ -1,0 +1,297 @@
+/* Velvet GTK4 / libadwaita — generated from theme/tokens.toml by theme-render. Do not edit. */
+
+/* Modern libadwaita 1.6+ / GTK 4.16+ CSS custom properties */
+:root {
+  --accent-color: {{accent_pale}};
+  --accent-bg-color: {{accent}};
+  --accent-fg-color: {{on_accent}};
+  --destructive-color: {{error}};
+  --destructive-bg-color: {{accent_alt}};
+  --destructive-fg-color: {{on_accent}};
+  --success-color: {{success}};
+  --success-bg-color: {{success_tint_rgba}};
+  --warning-color: {{warning}};
+  --warning-bg-color: {{warning_tint_rgba}};
+  --error-color: {{error}};
+  --error-bg-color: {{error_tint_rgba}};
+
+  --window-bg-color: {{bg}};
+  --window-fg-color: {{text}};
+  --view-bg-color: {{surface}};
+  --view-fg-color: {{text}};
+  --headerbar-bg-color: {{surface}};
+  --headerbar-fg-color: {{text}};
+  --headerbar-border-color: {{hairline_rgba}};
+  --headerbar-backdrop-color: {{bg}};
+  --headerbar-shade-color: rgba(0, 0, 0, 0.36);
+  --card-bg-color: {{surface_raised}};
+  --card-fg-color: {{text}};
+  --card-shade-color: rgba(0, 0, 0, 0.28);
+  --dialog-bg-color: {{surface_raised}};
+  --dialog-fg-color: {{text}};
+  --popover-bg-color: {{surface_raised}};
+  --popover-fg-color: {{text}};
+  --popover-shade-color: rgba(0, 0, 0, 0.36);
+  --sidebar-bg-color: {{surface}};
+  --sidebar-fg-color: {{text}};
+  --sidebar-backdrop-color: {{bg}};
+  --sidebar-border-color: {{hairline_rgba}};
+  --secondary-sidebar-bg-color: {{bg}};
+  --secondary-sidebar-fg-color: {{text_muted}};
+  --secondary-sidebar-backdrop-color: {{bg}};
+  --secondary-sidebar-border-color: {{hairline_rgba}};
+  --thumbnail-bg-color: {{surface_highlight}};
+  --thumbnail-fg-color: {{text}};
+  --shade-color: rgba(0, 0, 0, 0.36);
+  --scrollbar-outline-color: {{hairline_rgba}};
+}
+
+/* Legacy @define-color aliases (GTK4 apps & pre-1.6 libadwaita) */
+@define-color accent_color {{accent_pale}};
+@define-color accent_bg_color {{accent}};
+@define-color accent_fg_color {{on_accent}};
+@define-color destructive_color {{error}};
+@define-color destructive_bg_color {{accent_alt}};
+@define-color destructive_fg_color {{on_accent}};
+@define-color success_color {{success}};
+@define-color warning_color {{warning}};
+@define-color error_color {{error}};
+@define-color window_bg_color {{bg}};
+@define-color window_fg_color {{text}};
+@define-color view_bg_color {{surface}};
+@define-color view_fg_color {{text}};
+@define-color headerbar_bg_color {{surface}};
+@define-color headerbar_fg_color {{text}};
+@define-color headerbar_border_color {{hairline_rgba}};
+@define-color card_bg_color {{surface_raised}};
+@define-color card_fg_color {{text}};
+@define-color dialog_bg_color {{surface_raised}};
+@define-color dialog_fg_color {{text}};
+@define-color popover_bg_color {{surface_raised}};
+@define-color popover_fg_color {{text}};
+@define-color sidebar_bg_color {{surface}};
+@define-color sidebar_fg_color {{text}};
+@define-color secondary_sidebar_bg_color {{bg}};
+@define-color secondary_sidebar_fg_color {{text_muted}};
+
+/* Tooltips */
+tooltip,
+tooltip.background {
+  background-color: {{bg_translucent_rgba}};
+  color: {{text}};
+  border: 1px solid {{hairline_rgba}};
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+tooltip > box {
+  background-color: transparent;
+  padding: 5px 9px;
+}
+tooltip label {
+  color: {{text}};
+}
+
+/* Popovers and popover menus */
+popover.background > contents,
+popover.background > arrow {
+  background-color: {{surface_raised_translucent_rgba}};
+  color: {{text}};
+  border: 1px solid {{hairline_rgba}};
+}
+popover.background > contents {
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  padding: 6px;
+}
+popover.menu > contents {
+  padding: 4px;
+}
+popover.menu modelbutton {
+  color: {{text}};
+  border-radius: 6px;
+  min-height: 28px;
+  padding: 4px 10px;
+}
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected {
+  background-color: {{overlay_hover_rgba}};
+  color: {{text}};
+}
+popover.menu modelbutton:active {
+  background-color: {{accent_tint_rgba}};
+}
+popover.menu separator {
+  background-color: {{hairline_rgba}};
+  min-height: 1px;
+  margin: 4px 6px;
+}
+
+/* Scrollbars */
+scrollbar,
+scrollbar > range > trough {
+  background-color: transparent;
+  border: none;
+}
+scrollbar > range > trough > slider {
+  background-color: {{overlay_strong_rgba}};
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  min-width: 6px;
+  min-height: 6px;
+  transition: background-color 150ms ease;
+}
+scrollbar > range > trough > slider:hover {
+  background-color: rgba({{text_rgb}}, 0.34);
+}
+scrollbar > range > trough > slider:active {
+  background-color: {{accent}};
+}
+
+/* Text selection */
+selection,
+entry > text > selection,
+textview > text > selection,
+label > selection {
+  background-color: {{selection_bg}};
+  color: {{selection_fg}};
+}
+listview > row:selected,
+columnview listview > row:selected {
+  background-color: {{accent_tint_soft_rgba}};
+  color: {{text}};
+}
+
+/* Focus rings */
+*:focus-visible {
+  outline-color: {{accent_edge_rgba}};
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: -2px;
+}
+
+/* Suggested / destructive actions */
+button.suggested-action {
+  background-image: linear-gradient(135deg, {{accent}} 0%, {{accent_mid}} 55%, {{accent_alt}} 100%);
+  color: {{on_accent}};
+  border: 1px solid {{accent_edge_rgba}};
+}
+button.suggested-action:hover {
+  background-image: linear-gradient(135deg, {{accent_hover}} 0%, {{accent_hover_mid}} 55%, {{accent_hover_alt}} 100%);
+}
+button.suggested-action:active {
+  background-image: none;
+  background-color: {{accent_mid}};
+}
+button.destructive-action {
+  background-color: {{accent_alt}};
+  background-image: none;
+  color: {{on_accent}};
+  border: 1px solid rgba({{error_rgb}}, 0.45);
+}
+button.destructive-action:hover {
+  background-color: {{accent_hover_alt}};
+}
+button.suggested-action:disabled,
+button.destructive-action:disabled {
+  background-image: none;
+  background-color: {{overlay_rgba}};
+  color: {{text_faint_rgba}};
+  border-color: {{hairline_rgba}};
+}
+
+/* Switches */
+switch {
+  background-color: {{overlay_hover_rgba}};
+  border: 1px solid {{hairline_rgba}};
+  border-radius: 999px;
+}
+switch:checked {
+  background-image: linear-gradient(135deg, {{accent}} 0%, {{accent_mid}} 55%, {{accent_alt}} 100%);
+  border-color: {{accent_edge_rgba}};
+}
+switch > slider {
+  background-color: {{text}};
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+switch:disabled {
+  background-image: none;
+  background-color: {{overlay_subtle_rgba}};
+}
+switch:disabled > slider {
+  background-color: {{text_faint_rgba}};
+}
+
+/* Checkboxes and radios */
+checkbutton > check,
+checkbutton > radio {
+  background-color: {{surface}};
+  border: 1px solid {{border}};
+  color: {{on_accent}};
+  min-width: 16px;
+  min-height: 16px;
+}
+checkbutton > check {
+  border-radius: 4px;
+}
+checkbutton > radio {
+  border-radius: 999px;
+}
+checkbutton > check:hover,
+checkbutton > radio:hover {
+  background-color: {{surface_highlight}};
+  border-color: {{accent_edge_rgba}};
+}
+checkbutton > check:checked,
+checkbutton > check:indeterminate,
+checkbutton > radio:checked,
+checkbutton > radio:indeterminate {
+  background-color: {{accent}};
+  border-color: {{accent}};
+  color: {{on_accent}};
+}
+checkbutton > check:disabled,
+checkbutton > radio:disabled {
+  background-color: {{overlay_subtle_rgba}};
+  border-color: {{hairline_rgba}};
+  color: {{text_faint_rgba}};
+}
+
+/* Entries */
+entry {
+  background-color: {{surface}};
+  color: {{text}};
+  border: 1px solid {{border}};
+  border-radius: 8px;
+  caret-color: {{accent_pale}};
+}
+entry:hover {
+  border-color: {{overlay_strong_rgba}};
+}
+entry:focus-within {
+  border-color: {{accent}};
+  box-shadow: inset 0 0 0 1px {{accent_edge_rgba}};
+}
+entry:disabled {
+  background-color: {{overlay_subtle_rgba}};
+  color: {{text_faint_rgba}};
+  border-color: {{hairline_rgba}};
+}
+entry.error {
+  border-color: {{error}};
+  background-color: {{error_tint_rgba}};
+}
+entry.warning {
+  border-color: {{warning}};
+  background-color: {{warning_tint_rgba}};
+}
+
+/* Headerbar hairline */
+headerbar {
+  border-bottom: 1px solid {{hairline_rgba}};
+}
+headerbar:backdrop {
+  background-color: {{bg}};
+  color: {{text_muted}};
+}
