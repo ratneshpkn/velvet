@@ -4,8 +4,8 @@ let
   tokens = builtins.fromTOML (builtins.readFile cfg.tokensFile);
 
   renderer = pkgs.writeShellScriptBin "theme-render" ''
-    export THEME_TOKENS_FILE=${lib.escapeShellArg (toString cfg.tokensFile)}
-    export THEME_TEMPLATES_DIR=${lib.escapeShellArg (toString cfg.templatesDir)}
+    export THEME_TOKENS_FILE=${lib.escapeShellArg "${cfg.tokensFile}"}
+    export THEME_TEMPLATES_DIR=${lib.escapeShellArg "${cfg.templatesDir}"}
     export THEME_OUTPUT_DIR=${lib.escapeShellArg cfg.outputDir}
     export THEME_WALLPAPER_FILE=${lib.escapeShellArg cfg.wallpaperFile}
     export THEME_MAGICK=${pkgs.imagemagick}/bin/magick
