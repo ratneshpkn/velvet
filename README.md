@@ -136,7 +136,7 @@ The renderer produces files in `~/.config/velvet/theme/active/`:
 `quickshell.json`, `hypr-colors.lua`, `hyprlock.conf`, `ghostty.conf`,
 `strata.toml`, `opencode.json`, `opencode-desktop.json`, `gtk3.css`,
 `gtk4.css`, `kvantum-velvet.kvconfig`, `kvantum-velvet.svg`,
-`qt5ct-velvet.conf`, `qt6ct-velvet.conf`, `chrome-theme.json`,
+`qt5ct-velvet.conf`, `qt6ct-velvet.conf`, `qt-velvet.qss`, `chrome-theme.json`,
 `obsidian.css`, and `meta.env`.
 
 Consumers read those generated files; examples from a matching Hyprland setup:
