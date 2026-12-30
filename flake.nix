@@ -6,6 +6,7 @@
       default = import ./modules/home-manager/default.nix;
       core = import ./modules/home-manager/core.nix;
       gtk = import ./modules/home-manager/gtk.nix;
+      qt = import ./modules/home-manager/qt.nix;
       fzf = import ./modules/home-manager/fzf.nix;
       starship = import ./modules/home-manager/starship.nix;
       strata = import ./modules/home-manager/strata.nix;
