@@ -1,9 +1,14 @@
 /* Generated from theme/tokens.toml — do not edit */
 @define-color background {{bg_translucent_rgba}};
 @define-color background-solid {{bg}};
+@define-color bg-solid {{bg}};
 @define-color background-alt {{surface_raised_translucent_rgba}};
 @define-color background-alt-solid {{hairline_rgba}};
+@define-color surface-solid {{surface_raised}};
+@define-color surface-hover {{overlay_hover_rgba}};
+@define-color border {{hairline_rgba}};
 @define-color foreground {{text}};
+@define-color muted {{text_muted}};
 @define-color selected {{accent}};
 @define-color active {{success}};
 @define-color urgent {{urgent}};

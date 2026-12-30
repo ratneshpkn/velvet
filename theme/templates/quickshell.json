@@ -19,5 +19,11 @@
   "accentSoft": "{{accent_soft_qml}}",
   "accentMid": "{{accent_mid_qml}}",
   "accentAlt": "{{accent_alt_qml}}",
-  "sliderTrack": "{{overlay_strong_qml}}"
+  "sliderTrack": "{{overlay_strong_qml}}",
+  "error": "{{error_qml}}",
+  "onAccent": "{{on_accent_qml}}",
+  "accentPale": "{{accent_pale_qml}}",
+  "accentHover": "{{accent_hover_qml}}",
+  "selectionBg": "{{selection_bg_qml}}",
+  "gnomeAccent": "{{gnome_accent}}"
 }

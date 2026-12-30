@@ -53,6 +53,27 @@ HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
 HISTOGRAM_LINE = re.compile(
     r"^\s*(\d+):\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)"
 )
+GNOME_ACCENT_HUES: tuple[tuple[str, float], ...] = (
+    ("red", 0.0),
+    ("orange", 25.0),
+    ("yellow", 48.0),
+    ("green", 135.0),
+    ("teal", 180.0),
+    ("blue", 215.0),
+    ("purple", 270.0),
+    ("pink", 325.0),
+)
+ACCENT_RAMP_STOPS: tuple[tuple[str, float, float], ...] = (
+    ("100", 0.96, 0.95),
+    ("200", 0.90, 0.92),
+    ("300", 0.78, 0.88),
+    ("400", 0.58, 0.84),
+    ("500", 0.50, 0.72),
+    ("600", 0.42, 0.65),
+    ("700", 0.32, 0.64),
+    ("800", 0.22, 0.64),
+    ("900", 0.13, 0.67),
+)
 
 
 def fail(message: str) -> None:
@@ -144,6 +165,38 @@ def hls_hex(hue: float, lightness: float, saturation: float) -> str:
     return rgb_to_hex(tuple(c * 255 for c in rgb))
 
 
+def nearest_gnome_accent(hex_color: str) -> str:
+    rgb = parse_hex_rgb(hex_color)
+    if rgb is None:
+        return "purple"
+    hue, _, sat = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
+    if sat < 0.18:
+        return "slate"
+    hue_deg = hue * 360.0
+    return min(
+        GNOME_ACCENT_HUES,
+        key=lambda item: min(abs(hue_deg - item[1]), 360.0 - abs(hue_deg - item[1])),
+    )[0]
+
+
+def derive_accent_metadata(accent_hex: str) -> dict[str, str]:
+    rgb = parse_hex_rgb(accent_hex)
+    if rgb is None:
+        return {}
+    hue, lightness, sat = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
+    out: dict[str, str] = {
+        "gnome_accent": nearest_gnome_accent(accent_hex),
+        "accent_h": str(round(hue * 360)),
+        "accent_s": str(round(sat * 100)),
+        "accent_l": str(round(lightness * 100)),
+    }
+    base_sat = clamp(sat, 0.35, 0.90)
+    for stop, stop_l, sat_scale in ACCENT_RAMP_STOPS:
+        out[f"accent_{stop}"] = hls_hex(hue, stop_l, clamp(base_sat * sat_scale / 0.84, 0.25, 0.95))
+    out["accent_400"] = accent_hex
+    return out
+
+
 def extract_dominant_rgb(image: Path) -> tuple[int, int, int] | None:
     if not image.is_file():
         warn(f"wallpaper not found: {image}; using base Velvet palette")
@@ -215,6 +268,7 @@ def apply_dynamic_accent(raw: dict[str, str], rgb: tuple[int, int, int]) -> str:
     accent = hls_hex(hue, 0.58, accent_s)
     accent_hover = hls_hex(hue, 0.66, accent_s)
     accent_pale = hls_hex(hue, 0.90, clamp(max(accent_s, 0.75), 0.75, 0.90))
+    accent_soft = hls_hex(hue, 0.81, clamp(accent_s, 0.65, 0.85))
     accent_muted = hls_hex(hue, 0.64, 0.20)
 
     mid_hue = (hue + 35 / 360) % 1.0
@@ -239,6 +293,7 @@ def apply_dynamic_accent(raw: dict[str, str], rgb: tuple[int, int, int]) -> str:
         "accent_light": accent,
         "accent_muted": accent_muted,
         "accent_pale": accent_pale,
+        "accent_soft": accent_soft,
         "accent_hover": accent_hover,
         "accent_mid": accent_mid,
         "accent_hover_mid": accent_hover_mid,
@@ -251,6 +306,8 @@ def apply_dynamic_accent(raw: dict[str, str], rgb: tuple[int, int, int]) -> str:
         "on_accent": on_accent,
         "cursor": accent,
         "ansi_magenta": accent,
+        "ansi_bright_magenta": accent_soft,
+        "syntax_keyword": accent_soft,
         "selection_background": selection_bg,
     }
     for key, value in updates.items():
@@ -316,8 +373,9 @@ def run_reload() -> None:
     if not cmd_text:
         return
     cmd = shlex.split(cmd_text)
+    env = {**os.environ, "THEME_OUTPUT_DIR": str(OUT_DIR)}
     try:
-        subprocess.run(cmd, check=False)
+        subprocess.run(cmd, env=env, check=False)
     except FileNotFoundError:
         warn("theme-reload not found; skipping app reload")
 
@@ -360,6 +418,7 @@ def main() -> None:
         accent_note = f" ({source_label}: {accent})"
 
     tokens = derive_tokens(raw)
+    tokens.update(derive_accent_metadata(raw["accent"]))
     tokens["wallpaper_file"] = WALLPAPER_FILE
     rendered = render_all(tokens)
     write_outputs(rendered)

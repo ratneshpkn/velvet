@@ -9,7 +9,7 @@ return {
     groupbar = {
         text = "rgb({{text_hex}})",
         text_inactive = "rgba({{text_hex}}90)",
-        active = "rgba(00000040)",
-        inactive = "rgba(00000020)",
+        active = "rgba({{surface_hex}}66)",
+        inactive = "rgba({{surface_hex}}33)",
     },
 }
